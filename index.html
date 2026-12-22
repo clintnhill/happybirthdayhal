@@ -253,14 +253,26 @@ function setCur(i) {
 function goTo(i) {
   i = Math.max(0, Math.min(cards.length - 1, i));
   const c = cards[i];
+  pending = i;
   deck.scrollTo({ left: c.offsetLeft - deck.offsetLeft - (deck.clientWidth - c.clientWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   setCur(i);
 }
-const seen = new IntersectionObserver(es => {
+/* the day counted as current is the card nearest the middle once scrolling stops */
+let pending = null, settle = 0;
+function nearest() {
   if (days.classList.contains('list')) return;
-  es.forEach(e => { if (e.isIntersecting) setCur(cards.indexOf(e.target)); });
-}, { root: deck, threshold: 0.6 });
-cards.forEach(c => seen.observe(c));
+  if (pending !== null) { const p = pending; pending = null; if (p !== cur) setCur(p); return; }
+  const left = deck.scrollLeft, max = deck.scrollWidth - deck.clientWidth;
+  let best = 0;
+  if (left <= 4) best = 0;
+  else if (left >= max - 4) best = cards.length - 1;
+  else {
+    const mid = left + deck.clientWidth / 2; let bd = Infinity;
+    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - deck.offsetLeft + c.clientWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  }
+  if (best !== cur) setCur(best);
+}
+deck.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(nearest, 120); }, { passive: true });
 $('prev').onclick = () => goTo(cur - 1);
 $('next').onclick = () => goTo(cur + 1);
 deck.addEventListener('keydown', e => {
@@ -281,6 +293,7 @@ function view(list) {
 }
 $('v-list').onclick = () => view(true);
 $('v-swipe').onclick = () => view(false);
+deck.scrollLeft = 0;
 setCur(0);
 if (todayN) goTo(todayN - 1);
 
