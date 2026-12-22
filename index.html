@@ -85,9 +85,10 @@ h1{font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:clamp(50px,11vw
 .passes{background:var(--deep);color:#fff}
 .passes h2{font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:clamp(34px,5vw,52px);color:var(--sun)}
 .passes .sub{margin:10px 0 26px;font-size:18px;color:#cfe9e6}
-.pp{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,24px)}
-.pp img{width:100%;height:auto}
-@media(min-width:1100px){.pp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pp{margin:0}
+.pp img{width:100%;height:auto;border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.pp figcaption{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;font-size:16px;color:#cfe9e6}
+.pp figcaption b{color:var(--sun);margin-right:6px}
 .end{background:var(--sea);color:#fff;text-align:center}
 .end h2{font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:clamp(40px,7vw,80px)}
 .end p{font-size:20px;margin:16px auto 0;max-width:32em}
@@ -130,10 +131,8 @@ h1{font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:clamp(50px,11vw
 <section class="passes band" aria-label="Boarding passes"><div class="wrap">
 <h2>Boarding passes</h2>
 <p class="sub">Two nonstop flights: off to the Caribbean on Dec 27, home on Jan 7.</p>
-<div class="pp">
-<picture><source media="(max-width:700px)" srcset="img/pub-out-p.webp"><img src="img/pub-out-w.webp" alt="Boarding pass: Frontier Airlines, Atlanta 7:15 AM to Cancún 10:18 AM, Sun Dec 27, 2026, nonstop. Occasion: Hal's birthday. Travelers: Clint and Hal." loading="lazy"></picture>
-<picture><source media="(max-width:700px)" srcset="img/pub-home-p.webp"><img src="img/pub-home-w.webp" alt="Boarding pass: Delta Air Lines, Cancún 1:54 PM to Atlanta 4:38 PM, Thu Jan 7, 2027, nonstop. Occasion: Hal's birthday. Bringing home: tans and stories." loading="lazy"></picture>
-</div></div></section>
+<figure class="pp"><picture><source media="(max-width:700px)" srcset="img/collage-p.webp"><img src="img/collage-w.webp" alt="Two navy passports on a wooden table with boarding passes tucked inside and a margarita beside them. Out: Frontier, Atlanta 7:15 AM to Cancún 10:18 AM on Sun Dec 27, 2026. Home: Delta, Cancún 1:54 PM to Atlanta 4:38 PM on Thu Jan 7, 2027. Occasion: Hal's birthday." loading="lazy"></picture>
+<figcaption><span><b>Out</b> Sun Dec 27 · Atlanta 7:15 AM to Cancún 10:18 AM</span><span><b>Home</b> Thu Jan 7 · Cancún 1:54 PM to Atlanta 4:38 PM</span></figcaption></figure></div></div></section>
 <section class="days band" id="days"><div class="wrap">
 <div class="top"><h2>Twelve days, day by day</h2>
 <div class="view" role="group" aria-label="How to show the days"><button type="button" id="v-swipe" aria-pressed="true">Swipe</button><button type="button" id="v-list" aria-pressed="false">See all</button></div></div>
