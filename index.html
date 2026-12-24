@@ -319,22 +319,72 @@ if (!still && 'IntersectionObserver' in window) {
   countUp.observe(document.querySelector('.stats'));
 }
 
-/* confetti */
+/* confetti and fireworks share one canvas */
 const fx = $('fx'), ctx = fx.getContext('2d');
 const colors = ['#e8466b', '#ffc83d', '#007c86', '#ffffff', '#4fc1c6', '#ff8fab'];
-let bits = [], raf = 0;
-function party() {
-  if (still) { const b = $('party'); b.textContent = '¡Feliz cumpleaños!'; return; }
-  const dpr = devicePixelRatio || 1;
-  fx.width = innerWidth * dpr; fx.height = innerHeight * dpr;
+const glow = ['#e8466b', '#ffc83d', '#007c86', '#4fc1c6', '#ff8fab', '#ff7a3d', '#b48cff'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let bits = [], rockets = [], sparks = [], waiting = 0, raf = 0, lastFw = Date.now();
+function size() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function run() { if (!raf) raf = requestAnimationFrame(draw); }
+function party() {
+  if (still) { const b = $('party'); b.textContent = '¡Feliz cumpleaños!'; quiet(); return; }
+  size();
   for (let i = 0; i < 180; i++) bits.push({
     x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.3, y: innerHeight * 0.75,
     vx: (Math.random() - 0.5) * 14, vy: -(Math.random() * 16 + 8),
     s: Math.random() * 7 + 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
     c: colors[i % colors.length]
   });
-  if (!raf) raf = requestAnimationFrame(draw);
+  fireworks(4);
+  run();
+}
+function burst(x, y) {
+  const a1 = pick(glow), a2 = pick(glow), n = innerWidth < 600 ? 46 : 70;
+  const sp = Math.min(innerWidth, innerHeight) * 0.011 + 2;
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n + Math.random() * 0.15, v = sp * (0.55 + Math.random() * 0.45);
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: 0.011 + Math.random() * 0.009, c: i % 3 ? a1 : a2, s: 1.6 + Math.random() * 1.4 });
+  }
+}
+function fireworks(k) {
+  if (still) { quiet(); return; }
+  if (document.hidden) return;
+  lastFw = Date.now();
+  size();
+  for (let i = 0; i < k; i++) {
+    waiting++;
+    setTimeout(() => {
+      waiting--;
+      rockets.push({
+        x: innerWidth * (0.15 + Math.random() * 0.7), y: innerHeight + 10,
+        vx: (Math.random() - 0.5) * 1.2, vy: -(innerHeight * 0.016 + Math.random() * 3 + 6),
+        top: innerHeight * (0.14 + Math.random() * 0.26), c: pick(glow)
+      });
+      run();
+    }, i * 420 + Math.random() * 220);
+  }
+}
+/* reduced motion: a few still sparkles that simply fade out */
+function quiet() {
+  size();
+  const pts = [[0.28, 0.24], [0.72, 0.2], [0.5, 0.32]], t0 = performance.now();
+  const step = t => {
+    const a = Math.max(0, 1 - (t - t0) / 1600);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    pts.forEach(([px, py], j) => {
+      const x = px * innerWidth, y = py * innerHeight, r = Math.min(innerWidth, innerHeight) * 0.07;
+      ctx.globalAlpha = a; ctx.fillStyle = glow[j];
+      for (let i = 0; i < 24; i++) { const g = (Math.PI * 2 * i) / 24; ctx.beginPath(); ctx.arc(x + Math.cos(g) * r, y + Math.sin(g) * r, 2, 0, Math.PI * 2); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    if (a > 0) requestAnimationFrame(step); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  };
+  requestAnimationFrame(step);
 }
 function draw() {
   ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -344,8 +394,34 @@ function draw() {
     ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
   });
   bits = bits.filter(b => b.y < innerHeight + 40);
-  raf = bits.length ? requestAnimationFrame(draw) : 0;
+  rockets.forEach(r => {
+    r.vy += 0.12; r.x += r.vx; r.y += r.vy;
+    ctx.strokeStyle = r.c; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.vx * 3, r.y - r.vy * 3); ctx.stroke();
+    if (r.y <= r.top || r.vy >= -1) { r.done = true; burst(r.x, r.y); }
+  });
+  rockets = rockets.filter(r => !r.done);
+  sparks.forEach(p => {
+    p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.06; p.x += p.vx; p.y += p.vy; p.life -= p.d;
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  sparks = sparks.filter(p => p.life > 0);
+  raf = (bits.length || rockets.length || sparks.length || waiting) ? requestAnimationFrame(draw) : 0;
   if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+/* a short show on arrival, and again on the birthday and New Year's Eve cards */
+setTimeout(() => fireworks(5), 700);
+if ('IntersectionObserver' in window) {
+  const lastShow = {};
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+    const id = e.target.id, now = Date.now();
+    if (now - lastFw < 6000 || (lastShow[id] && now - lastShow[id] < 12000)) return;
+    lastShow[id] = now; fireworks(4);
+  }), { threshold: 0.6 });
+  ['day-2', 'day-6'].forEach(id => { const c = $(id); if (c) io.observe(c); });
 }
 $('party').onclick = party;
 $('party2').onclick = party;
