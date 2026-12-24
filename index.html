@@ -322,7 +322,7 @@ if (!still && 'IntersectionObserver' in window) {
 /* confetti and fireworks share one canvas */
 const fx = $('fx'), ctx = fx.getContext('2d');
 const colors = ['#e8466b', '#ffc83d', '#007c86', '#ffffff', '#4fc1c6', '#ff8fab'];
-const glow = ['#e8466b', '#ffc83d', '#007c86', '#4fc1c6', '#ff8fab', '#ff7a3d', '#b48cff'];
+const glow = ['#ff4d7a', '#ffd23f', '#fff3b0', '#5ee0e6', '#ff9ec0', '#ff8a3d', '#c4a1ff'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 let bits = [], rockets = [], sparks = [], waiting = 0, raf = 0, lastFw = Date.now();
 function size() {
@@ -344,11 +344,11 @@ function party() {
   run();
 }
 function burst(x, y) {
-  const a1 = pick(glow), a2 = pick(glow), n = innerWidth < 600 ? 46 : 70;
+  const a1 = pick(glow), a2 = pick(glow), n = innerWidth < 600 ? 56 : 80;
   const sp = Math.min(innerWidth, innerHeight) * 0.011 + 2;
   for (let i = 0; i < n; i++) {
     const a = (Math.PI * 2 * i) / n + Math.random() * 0.15, v = sp * (0.55 + Math.random() * 0.45);
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: 0.011 + Math.random() * 0.009, c: i % 3 ? a1 : a2, s: 1.6 + Math.random() * 1.4 });
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: 0.011 + Math.random() * 0.009, c: i % 3 ? a1 : a2, s: 2 + Math.random() * 1.6 });
   }
 }
 function fireworks(k) {
